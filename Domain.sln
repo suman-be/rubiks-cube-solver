@@ -3,9 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "src\Domain\Domain.csproj", "{1B800E2F-4875-4610-B1FA-E3960C343718}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "src\RubiksCube.Domain\Domain.csproj", "{1B800E2F-4875-4610-B1FA-E3960C343718}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Solver", "src\Solver\Solver.csproj", "{77AA58F5-7248-4C74-AEFD-5EFEF465436E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Solver", "src\RubiksCube.Solver\Solver.csproj", "{77AA58F5-7248-4C74-AEFD-5EFEF465436E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
