@@ -23,7 +23,7 @@ public struct Move
             RotationDirection.Clockwise => this with { Direction = RotationDirection.CounterClockWise },
             RotationDirection.CounterClockWise => this with { Direction = RotationDirection.Clockwise },
             RotationDirection.HalfTurn => this,
-            _ => throw new ArgumentOutOfRangeException(nameof(Direction));
+            _ => throw new ArgumentOutOfRangeException(nameof(Direction)),
         };
     }
 }
