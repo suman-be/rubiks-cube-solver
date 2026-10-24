@@ -1,9 +1,9 @@
 namespace RubiksCube.Domain;
 
-public class Move
+public struct Move 
 {
-    public readonly CubeFace Face { get; init; }
-    public readonly RotationDirection Direction { get; init; }
+    public  CubeFace Face { get; init; }
+    public  RotationDirection Direction { get; init; }
 
     public Move(CubeFace Face, RotationDirection Direction)
     {   
@@ -12,7 +12,7 @@ public class Move
     }
 
     public Move(CubeFace Face)
-        : this(face, RotationDirection.Clockwise)
+        : this(Face, RotationDirection.Clockwise)
     {
     }
 
@@ -20,9 +20,10 @@ public class Move
     {
         return Direction switch
         {
-             TurnDirection.Clockwise => this with { Direction = TurnDirection.CounterClockwise },
-            TurnDirection.CounterClockwise => this with { Direction = TurnDirection.Clockwise },
-            TurnDirection.Half => this,
+            RotationDirection.Clockwise => this with { Direction = RotationDirection.CounterClockWise },
+            RotationDirection.CounterClockWise => this with { Direction = RotationDirection.Clockwise },
+            RotationDirection.HalfTurn => this,
+            _ => throw new ArgumentOutOfRangeException(nameof(Direction));
         };
     }
 }
