@@ -1,8 +1,8 @@
 using RubiksCube.Domain;
 
-public class IterativeDeepening
+public static class IterativeDeepening
 {
-   public IList<Move>? Solve(CubeState initialState)
+   public static IList<Move>? Solve(CubeState initialState)
    {
       for (int depth = 0; ; depth++)
       {
@@ -16,7 +16,7 @@ public class IterativeDeepening
       }
    }
 
-   private List<Move>? DFS(CubeState state, int depth, Move? previousMove)
+   private static List<Move>? DFS(CubeState state, int depth, Move? previousMove)
    {
       if (state.IsSolved()) return new List<Move>();
 
