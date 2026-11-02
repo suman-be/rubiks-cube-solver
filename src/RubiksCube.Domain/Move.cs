@@ -26,4 +26,19 @@ public struct Move
             _ => throw new ArgumentOutOfRangeException(nameof(Direction)),
         };
     }
+
+    public static IList<Move> AllPossibleMoves()
+    {
+        IList<Move> moves = new List<Move>();
+
+        IList<CubeFace> faces = Enum.GetValues<CubeFace>();
+        foreach(CubeFace face in faces)
+        {
+            moves.Add(new Move(face, RotationDirection.Clockwise));
+            moves.Add(new Move(face, RotationDirection.CounterClockWise));
+            moves.Add(new Move(face, RotationDirection.HalfTurn));
+        }
+
+        return moves;
+    }
 }
