@@ -32,11 +32,11 @@ public static class BidirectionalSearch
                                                         expandForward 
                                                         ? forwardPendingStates 
                                                         : backwardPendingStates;
-            IDictionary<string, StateInfo> ownVisited = 
+            IDictionary<string, StateInfo> currentVisited = 
                                                         expandForward
                                                         ? forwardVisited
                                                         : backwardVisited;
-            IDictionary<string, StateInfo> otherVisited = 
+            IDictionary<string, StateInfo> oppositeVisited = 
                                                         expandForward
                                                         ? backwardVisited
                                                         : forwardVisited;
@@ -53,13 +53,13 @@ public static class BidirectionalSearch
                     CubeState nextState = pendingState.State.Apply(move);
                     string nextKey = nextState.CanonicalKey();
 
-                    if (!ownVisited.TryAdd(
+                    if (!currentVisited.TryAdd(
                             nextKey,
                             new StateInfo(pendingState.Key, expandForward ? move : move.Inverse())))
                         continue;
 
                     // The two searches have met!
-                    if (otherVisited.ContainsKey(nextKey))
+                    if (oppositeVisited.ContainsKey(nextKey))
                     {
                         return BuildSolution(
                             nextKey,
