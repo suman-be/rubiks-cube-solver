@@ -23,7 +23,7 @@ public class CubeStateTests
             var randomMove = moves[randomIndex];
             generatedState = generatedState.Apply(randomMove);
         }
-            
+             
         // The solver receives only the resulting state. The generating moves are
         // deliberately not supplied or used as an expected solution: random turns
         // can cancel or combine, so the shortest solution can be shorter.
@@ -32,6 +32,50 @@ public class CubeStateTests
         
         Assert.NotNull(solution);
         Assert.True(generatedState.Apply(solution).IsSolved());
+    }
+
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(17, 4)]
+    [InlineData(99, 6)]
+    public void BidirectionalSearchSolvesStatesProducedByRandomTurns(int seed, int turnCount)
+    {
+        var random = new Random(seed);
+        var moves = Move.AllPossibleMoves();
+        var generatedState = CubeState.Solved();
+
+        for (var i = 0; i < turnCount; i++)
+        {
+            int randomIndex = random.Next(moves.Count);
+            var randomMove = moves[randomIndex];
+            generatedState = generatedState.Apply(randomMove);
+        }
+
+        var solution = BidirectionalSearch.Solve(generatedState);
+
+        Assert.NotNull(solution);
+        Assert.True(generatedState.Apply(solution).IsSolved());
+    }
+
+    [Fact]
+    public void BidirectionalSearchSolvesSolvedCube()
+    {
+        var solved = CubeState.Solved();
+        var solution = BidirectionalSearch.Solve(solved);
+
+        Assert.NotNull(solution);
+        Assert.Empty(solution);
+    }
+
+    [Theory]
+    [MemberData(nameof(AllFaceQuarterTurns))]
+    public void BidirectionalSearchSolvesSingleQuarterTurn(CubeFace face, RotationDirection direction)
+    {
+        var cube = CubeState.Solved().Apply(new Move(face, direction));
+        var solution = BidirectionalSearch.Solve(cube);
+
+        Assert.NotNull(solution);
+        Assert.True(cube.Apply(solution).IsSolved());
     }
 
     [Fact]
