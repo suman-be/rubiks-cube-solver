@@ -86,7 +86,33 @@ public static class BidirectionalSearch
         IDictionary<string, StateInfo> forwardVisited,
         IDictionary<string, StateInfo> backwardVisited)
     {
-       throw new NotImplementedException("Bidirectional search solution reconstruction is not implemented yet.");
+        List<Move> forwardPath = new List<Move>();
+        string currentKey = meetingKey;
+
+        while (forwardVisited[currentKey].ParentKey != null)
+        {
+            StateInfo info = forwardVisited[currentKey];
+            forwardPath.Add(info.Move!.Value);
+            currentKey = info.ParentKey!;
+        }
+
+        forwardPath.Reverse();
+
+        List<Move> backwardPath = new List<Move>();
+        currentKey = meetingKey;
+
+        while (backwardVisited[currentKey].ParentKey != null)
+        {
+            StateInfo info = backwardVisited[currentKey];
+            backwardPath.Add(info.Move!.Value);
+            currentKey = info.ParentKey!;
+        }
+
+        List<Move> solution = new List<Move>();
+        solution.AddRange(forwardPath);
+        solution.AddRange(backwardPath);
+
+        return solution;
     }
 
     private static IDictionary<string, StateInfo> InitializeVisited(string startKey)
