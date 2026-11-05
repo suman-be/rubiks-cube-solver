@@ -23,9 +23,9 @@ public class IterativeDeepeningTests
             generatedState = generatedState.Apply(moves[randomIndex]);
         }
 
-        var solution = IterativeDeepening.Solve(generatedState);
+        var result = IterativeDeepening.Solve(generatedState);
 
-        Assert.NotNull(solution);
-        Assert.True(generatedState.Apply(solution).IsSolved());
+        Assert.NotNull(result.Solution);
+        Assert.True(generatedState.Apply(result.Solution).IsSolved());
     }
 }
