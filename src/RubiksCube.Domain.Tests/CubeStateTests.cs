@@ -136,21 +136,25 @@ public class CubeStateTests
         Assert.Equal(oneAtATime, CubeState.Solved().Apply(moves));
     }
 
-    [Fact]
-    public void FrontClockwiseTurnMovesAdjacentRowsInExpectedDirection()
+    [Theory]
+    [MemberData(nameof(ClockwiseTurnExpectedKeys))]
+    public void ClockwiseTurnMatchesExpectedFaceletLayout(CubeFace face, string expectedKey)
     {
-        // Independent facelet expectation for the conventional U/D/L/R/F/B orientation:
-        // U's bottom row moves to R's left column; D's top row moves to L's right column.
-        var cube = CubeState.Solved().Apply(new Move(CubeFace.Front, RotationDirection.Clockwise));
+        // Fixed reference layouts use the project's face order and color enum values.
+        // They check the turned face and the orientation of every adjacent strip.
+        var cube = CubeState.Solved().Apply(new Move(face, RotationDirection.Clockwise));
 
-        Assert.Equal(new[] { CubeColor.White, CubeColor.White, CubeColor.White },
-            new[] { cube.GetSticker(CubeFace.Right, 0, 0), cube.GetSticker(CubeFace.Right, 1, 0), cube.GetSticker(CubeFace.Right, 2, 0) });
-        Assert.Equal(new[] { CubeColor.Yellow, CubeColor.Yellow, CubeColor.Yellow },
-            new[] { cube.GetSticker(CubeFace.Left, 0, 2), cube.GetSticker(CubeFace.Left, 1, 2), cube.GetSticker(CubeFace.Left, 2, 2) });
-        Assert.Equal(new[] { CubeColor.Orange, CubeColor.Orange, CubeColor.Orange },
-            new[] { cube.GetSticker(CubeFace.Up, 2, 0), cube.GetSticker(CubeFace.Up, 2, 1), cube.GetSticker(CubeFace.Up, 2, 2) });
-        Assert.Equal(new[] { CubeColor.Red, CubeColor.Red, CubeColor.Red },
-            new[] { cube.GetSticker(CubeFace.Down, 0, 0), cube.GetSticker(CubeFace.Down, 0, 1), cube.GetSticker(CubeFace.Down, 0, 2) });
+        Assert.Equal(expectedKey, cube.CanonicalKey());
+    }
+
+    public static IEnumerable<object[]> ClockwiseTurnExpectedKeys()
+    {
+        yield return [CubeFace.Up, "000000000111111111555333333444222222222555555333444444"];
+        yield return [CubeFace.Down, "000000000111111111333333444222222555555555333444444222"];
+        yield return [CubeFace.Left, "400400400511511511333333333222222222055055055441441441"];
+        yield return [CubeFace.Right, "005005005114114114333333333222222222551551551044044044"];
+        yield return [CubeFace.Front, "000000333222111111331331331022022022555555555444444444"];
+        yield return [CubeFace.Back, "222000000111111333033033033221221221555555555444444444"];
     }
 
     [Fact]
