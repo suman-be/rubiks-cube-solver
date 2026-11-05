@@ -137,6 +137,23 @@ public class CubeStateTests
     }
 
     [Fact]
+    public void FrontClockwiseTurnMovesAdjacentRowsInExpectedDirection()
+    {
+        // Independent facelet expectation for the conventional U/D/L/R/F/B orientation:
+        // U's bottom row moves to R's left column; D's top row moves to L's right column.
+        var cube = CubeState.Solved().Apply(new Move(CubeFace.Front, RotationDirection.Clockwise));
+
+        Assert.Equal(new[] { CubeColor.White, CubeColor.White, CubeColor.White },
+            new[] { cube.GetSticker(CubeFace.Right, 0, 0), cube.GetSticker(CubeFace.Right, 1, 0), cube.GetSticker(CubeFace.Right, 2, 0) });
+        Assert.Equal(new[] { CubeColor.Yellow, CubeColor.Yellow, CubeColor.Yellow },
+            new[] { cube.GetSticker(CubeFace.Left, 0, 2), cube.GetSticker(CubeFace.Left, 1, 2), cube.GetSticker(CubeFace.Left, 2, 2) });
+        Assert.Equal(new[] { CubeColor.Orange, CubeColor.Orange, CubeColor.Orange },
+            new[] { cube.GetSticker(CubeFace.Up, 2, 0), cube.GetSticker(CubeFace.Up, 2, 1), cube.GetSticker(CubeFace.Up, 2, 2) });
+        Assert.Equal(new[] { CubeColor.Red, CubeColor.Red, CubeColor.Red },
+            new[] { cube.GetSticker(CubeFace.Down, 0, 0), cube.GetSticker(CubeFace.Down, 0, 1), cube.GetSticker(CubeFace.Down, 0, 2) });
+    }
+
+    [Fact]
     public void EqualCubeStatesHaveSameCanonicalKeyAndHashCode()
     {
         var first = CubeState.Solved();
