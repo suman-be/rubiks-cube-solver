@@ -1,25 +1,37 @@
 using RubiksCube.Domain;
 using RubiksCube.Domain.Solver.Shared;
+using System.Diagnostics;
 
 public static class IterativeDeepening
 {
-   public static IList<Move>? Solve(CubeState initialState)
+   public static Result Solve(CubeState initialState, int maximumDepth = int.MaxValue)
    {
-      for (int depth = 0; ; depth++)
+      ArgumentNullException.ThrowIfNull(initialState);
+      ArgumentOutOfRangeException.ThrowIfNegative(maximumDepth);
+
+      Stopwatch stopwatch = Stopwatch.StartNew();
+      int statesExamined = 0;
+      for (int depth = 0; depth <= maximumDepth; depth++)
       {
          IDictionary<string, int> visited = new Dictionary<string, int>(); // Key: CanonicalKey of CubeState, Value: Remaining depth allowed for that state
-
-         Node initialNode = new Node(initialState, null, null, 0);
-
-         Node? solution = DFS(initialNode, depth, null, visited);
-
+         Node root = new Node(initialState, null, null, 0);
+         Node? solution = DFS(root, depth, null, visited, ref statesExamined);
          if (solution != null)
-            return Node.ReconstructPath(solution);
+         {
+            IList<Move> path = Node.ReconstructPath(solution);
+            stopwatch.Stop();
+            return new Result(path, statesExamined, depth, stopwatch.Elapsed);
+         }
       }
+
+      stopwatch.Stop();
+      return new Result(null, statesExamined, maximumDepth, stopwatch.Elapsed);
    }
 
-   private static Node? DFS(Node node, int depth, Move? previousMove, IDictionary<string, int> visited)
+   private static Node? DFS(Node node, int depth, Move? previousMove, IDictionary<string, int> visited, ref int statesExamined)
    {
+
+      statesExamined++;
       if (node.State.IsSolved()) 
          return node;
 
@@ -27,7 +39,7 @@ public static class IterativeDeepening
          return null;
 
       string key = node.State.CanonicalKey();
-      bool visitedWithMoreRemainingDepth = visited.TryGetValue(key, out int previousDepth) && previousDepth <= depth;
+      bool visitedWithMoreRemainingDepth = visited.TryGetValue(key, out int previousDepth) && previousDepth >= depth;
       
       if (visitedWithMoreRemainingDepth) 
          return null;
@@ -44,7 +56,7 @@ public static class IterativeDeepening
 
          Node nextNode = new Node(nextState, node, move, node.Cost + 1);
 
-         Node? result = DFS(nextNode, depth - 1, move, visited);
+         Node? result = DFS(nextNode, depth - 1, move, visited, ref statesExamined);
 
          if (result != null) 
             return result;
