@@ -1,8 +1,6 @@
 
 using RubiksCube.Domain;
-
-public readonly record struct StateInfo(string? ParentKey, Move? Move);
-public readonly record struct PendingState(string Key, CubeState State, Move? PreviousMove, int Depth);
+using RubiksCube.Domain.Solver.Shared;
 
 public static class BidirectionalSearch
 {
@@ -15,150 +13,130 @@ public static class BidirectionalSearch
 
         if (startKey.Equals(goalKey)) return new List<Move>();
 
-        IDictionary<string, StateInfo> forwardVisited = InitializeVisited(startKey);
-        IDictionary<string, StateInfo> backwardVisited = InitializeVisited(goalKey);
+        IDictionary<string, Node> forwardVisited = new Dictionary<string, Node>();
+        IDictionary<string, Node> backwardVisited = new Dictionary<string, Node>();
 
-        IDictionary<string, int> forwardBestDepth = new Dictionary<string, int>
+        IDictionary<string, int> forwardBestDepth = new Dictionary<string, int> // Key: CanonicalKey of CubeState, Value: Depth from the start state
         {
             [startKey] = 0
         };
-        
-        IDictionary<string, int> backwardBestDepth = new Dictionary<string, int>
+
+        IDictionary<string, int> backwardBestDepth = new Dictionary<string, int> // Key: CanonicalKey of CubeState, Value: Depth from the goal state
+
         {
             [goalKey] = 0
         };
 
-        Queue<PendingState> forwardPendingStates = new Queue<PendingState>();
-        forwardPendingStates.Enqueue(new PendingState(startKey, initialState, null, 0));
+        Node startNode = new(initialState, null, null, 0);
+        Node goalNode = new(solvedState, null, null, 0);
 
-        Queue<PendingState> backwardPendingStates = new Queue<PendingState>();
-        backwardPendingStates.Enqueue(new PendingState(goalKey, solvedState, null, 0));
+        forwardVisited[startKey] = startNode;
+        backwardVisited[goalKey] = goalNode;
 
-        while (forwardPendingStates.Count > 0 && backwardPendingStates.Count > 0)
+        Queue<Node> forwardPendingNodes = new Queue<Node>();
+        forwardPendingNodes.Enqueue(startNode);
+
+        Queue<Node> backwardPendingNodes = new Queue<Node>();
+        backwardPendingNodes.Enqueue(goalNode);
+
+        while (forwardPendingNodes.Count > 0 && backwardPendingNodes.Count > 0)
         {
-            bool expandForward = forwardPendingStates.Count <= backwardPendingStates.Count;
+            bool expandForward = forwardPendingNodes.Count <= backwardPendingNodes.Count;
 
-            Queue<PendingState> currentPendingStates = 
-                                                        expandForward 
-                                                        ? forwardPendingStates 
-                                                        : backwardPendingStates;
-            IDictionary<string, StateInfo> currentVisited = 
-                                                        expandForward
-                                                        ? forwardVisited
-                                                        : backwardVisited;
-            IDictionary<string, StateInfo> oppositeVisited = 
-                                                        expandForward
-                                                        ? backwardVisited
-                                                        : forwardVisited;
-            
-            IDictionary<string, int> currentBestDepth = 
-                                                        expandForward
-                                                        ? forwardBestDepth
-                                                        : backwardBestDepth;
-            
-            Queue<PendingState> nextPendingStates = new Queue<PendingState>();
-            int currentLayerSize = currentPendingStates.Count;
+            Queue<Node> currentPendingNodes = expandForward
+                ? forwardPendingNodes
+                : backwardPendingNodes;
+
+            IDictionary<string, Node> currentVisited = expandForward
+                ? forwardVisited
+                : backwardVisited;
+
+            IDictionary<string, Node> oppositeVisited = expandForward
+                ? backwardVisited
+                : forwardVisited;
+
+            IDictionary<string, int> currentBestDepth = expandForward
+                ? forwardBestDepth
+                : backwardBestDepth;
+
+            Queue<Node> nextPendingNodes = new Queue<Node>();
+
+            int currentLayerSize = currentPendingNodes.Count;
 
             for (int i = 0; i < currentLayerSize; i++)
             {
-                PendingState pendingState = currentPendingStates.Dequeue();
+                Node currentNode = currentPendingNodes.Dequeue();
 
                 foreach (Move move in Move.AllPossibleMoves())
                 {
-                    if (pendingState.PreviousMove.HasValue && IsRedundant(pendingState.PreviousMove.Value, move))
-                        continue;
-                    
-                    CubeState nextState = pendingState.State.Apply(move);
-                    string nextKey = nextState.CanonicalKey();
-                    int nextDepth = pendingState.Depth + 1;
-                    
-                    if (currentBestDepth.TryGetValue(nextKey, out int existingDepth) && existingDepth <= nextDepth)
-                        continue;
-                    
-                    currentBestDepth[nextKey] = nextDepth;
-
-                    if (!currentVisited.TryAdd(
-                            nextKey, 
-                            new StateInfo(pendingState.Key, expandForward ? move : move.Inverse())))
+                    if (currentNode.Move.HasValue && move.IsRedundant(currentNode.Move.Value))
                         continue;
 
-                    // The two searches have met!
-                    if (oppositeVisited.ContainsKey(nextKey))
+                    CubeState nextState = currentNode.State.Apply(move);
+                    string nextStateKey = nextState.CanonicalKey();
+
+                    int nextDepth = currentNode.Cost + 1;
+
+                    bool visitedWithMoreRemainingDepth = currentBestDepth.TryGetValue(nextStateKey, out int existingDepth) && existingDepth <= nextDepth;
+                    if (visitedWithMoreRemainingDepth)
+                        continue;
+
+                    currentBestDepth[nextStateKey] = nextDepth;
+
+                    Move storedMove = expandForward ? move : move.Inverse();
+
+                    Node nextNode = new(nextState,currentNode,storedMove,nextDepth);
+
+                    currentVisited[nextStateKey] = nextNode;
+
+                    if (oppositeVisited.TryGetValue(nextStateKey, out Node? meetingNode))
                     {
-                        return BuildSolution(
-                            nextKey,
-                            forwardVisited,
-                            backwardVisited
-                        );
+                        return ReconstructSolution(nextNode, meetingNode, expandForward);
                     }
 
-                    nextPendingStates.Enqueue(new PendingState(nextKey, nextState, move, nextDepth));
+                    nextPendingNodes.Enqueue(nextNode);
                 }
             }
 
             if (expandForward)
-                forwardPendingStates = nextPendingStates;
+                forwardPendingNodes = nextPendingNodes;
             else
-                backwardPendingStates = nextPendingStates;
+                backwardPendingNodes = nextPendingNodes;
         }
 
         return null;
     }
 
-    private static IList<Move> BuildSolution(
-        string meetingKey,
-        IDictionary<string, StateInfo> forwardVisited,
-        IDictionary<string, StateInfo> backwardVisited)
+    private static IList<Move> ReconstructSolution(
+        Node nextNode,
+        Node meetingNode,
+        bool expandForward)
     {
-        List<Move> forwardPath = new List<Move>();
-        string currentKey = meetingKey;
+        IList<Move> forwardPath = Node.ReconstructPath(
+            expandForward ? nextNode : meetingNode
+        );
 
-        while (forwardVisited[currentKey].ParentKey != null)
-        {
-            StateInfo info = forwardVisited[currentKey];
-            forwardPath.Add(info.Move!.Value);
-            currentKey = info.ParentKey!;
-        }
+        IList<Move> backwardPath = ReconstructBackwardPath(
+            expandForward ? meetingNode : nextNode
+        );
 
-        forwardPath.Reverse();
-
-        List<Move> backwardPath = new List<Move>();
-        currentKey = meetingKey;
-
-        while (backwardVisited[currentKey].ParentKey != null)
-        {
-            StateInfo info = backwardVisited[currentKey];
-            backwardPath.Add(info.Move!.Value);
-            currentKey = info.ParentKey!;
-        }
-
-        List<Move> solution = new List<Move>();
-        solution.AddRange(forwardPath);
+        List<Move> solution = new(forwardPath);
         solution.AddRange(backwardPath);
 
         return solution;
     }
-    
-    private static bool IsRedundant(Move previous, Move next)
+
+    private static IList<Move> ReconstructBackwardPath(Node node)
     {
-        if (previous.Face == next.Face)
+        List<Move> path = new List<Move>();
+
+        Node? currentNode = node;
+        while (currentNode.Parent != null && currentNode.Move.HasValue)
         {
-            return true;
+            path.Add(currentNode.Move.Value);
+            currentNode = currentNode.Parent;
         }
 
-        if (previous.Face.IsOppositePairInReverseOrder(next.Face))
-        {
-            return true;
-        }
-        
-        return false;
-    }
-
-    private static IDictionary<string, StateInfo> InitializeVisited(string startKey)
-    {
-        return new Dictionary<string, StateInfo>
-        {
-            [startKey] = new StateInfo(null, null)
-        };
+        return path;
     }
 }

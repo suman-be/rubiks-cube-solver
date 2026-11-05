@@ -1,55 +1,66 @@
 using RubiksCube.Domain;
+using RubiksCube.Domain.Solver.Shared;
+using System.Diagnostics;
 
 public static class IterativeDeepening
 {
-   public static IList<Move>? Solve(CubeState initialState)
+   public static Result Solve(CubeState initialState, int maximumDepth = int.MaxValue)
    {
-      for (int depth = 0; ; depth++)
-      {
-         IDictionary<string, int> visited = new Dictionary<string, int>();
-         List<Move>? solution = DFS(initialState, depth, null, visited);
+      ArgumentNullException.ThrowIfNull(initialState);
+      ArgumentOutOfRangeException.ThrowIfNegative(maximumDepth);
 
+      Stopwatch stopwatch = Stopwatch.StartNew();
+      int statesExamined = 0;
+      for (int depth = 0; depth <= maximumDepth; depth++)
+      {
+         IDictionary<string, int> visited = new Dictionary<string, int>(); // Key: CanonicalKey of CubeState, Value: Remaining depth allowed for that state
+         Node root = new Node(initialState, null, null, 0);
+         Node? solution = DFS(root, depth, null, visited, ref statesExamined);
          if (solution != null)
          {
-            solution.Reverse();   // moves were collected last-to-first from recusrion
-            return solution;
+            IList<Move> path = Node.ReconstructPath(solution);
+            stopwatch.Stop();
+            return new Result(path, statesExamined, depth, stopwatch.Elapsed);
          }
       }
+
+      stopwatch.Stop();
+      return new Result(null, statesExamined, maximumDepth, stopwatch.Elapsed);
    }
 
-   private static List<Move>? DFS(CubeState state, int depth, Move? previousMove, IDictionary<string, int> visited)
+   private static Node? DFS(Node node, int depth, Move? previousMove, IDictionary<string, int> visited, ref int statesExamined)
    {
-      if (state.IsSolved()) return new List<Move>();
 
-      if (depth == 0) return null;
+      statesExamined++;
+      if (node.State.IsSolved()) 
+         return node;
 
-      string key = state.CanonicalKey();
+      if (depth == 0) 
+         return null;
 
-      if (visited.TryGetValue(key, out int previousDepth) && previousDepth >= depth) return null;
-      visited[key] = depth;
+      string key = node.State.CanonicalKey();
+      bool visitedWithMoreRemainingDepth = visited.TryGetValue(key, out int previousDepth) && previousDepth >= depth;
       
+      if (visitedWithMoreRemainingDepth) 
+         return null;
+
+      visited[key] = depth;
+   
       foreach (Move move in Move.AllPossibleMoves())
       {
-         if (previousMove != null && IsRedundant(previousMove.Value, move)) continue;
-           
-         CubeState nextState = state.Apply(move);
-         List<Move>? result = DFS(nextState, depth - 1, move, visited);
+         bool isMoveRedundant = previousMove != null && move.IsRedundant(previousMove.Value);
+         if (isMoveRedundant) 
+            continue;
 
-         if (result != null)
-         {
-            result.Add(move);   
+         CubeState nextState = node.State.Apply(move);
+
+         Node nextNode = new Node(nextState, node, move, node.Cost + 1);
+
+         Node? result = DFS(nextNode, depth - 1, move, visited, ref statesExamined);
+
+         if (result != null) 
             return result;
-         }
       }
-
       return null;
    }
-   private static bool IsRedundant(Move previous, Move next)
-   {
-      if (previous.Face == next.Face) return true;
-      if (previous.Face.IsOppositePairInReverseOrder(next.Face)) return true;
-      return false;
-   }
-
-
 }

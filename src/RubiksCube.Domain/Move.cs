@@ -41,4 +41,12 @@ public struct Move
 
         return moves;
     }
+
+    public bool IsRedundant(Move previous)
+    {
+        if (this.Face == previous.Face) return true;
+        if (this.Face.IsOppositePairInReverseOrder(previous.Face)) return true;
+
+        return false;
+    }
 }

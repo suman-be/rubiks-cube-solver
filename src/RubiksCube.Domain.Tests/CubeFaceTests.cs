@@ -18,6 +18,29 @@ public class CubeFaceTests
     }
 
     [Theory]
+    [InlineData(CubeFace.Up, "U")]
+    [InlineData(CubeFace.Down, "D")]
+    [InlineData(CubeFace.Left, "L")]
+    [InlineData(CubeFace.Right, "R")]
+    [InlineData(CubeFace.Front, "F")]
+    [InlineData(CubeFace.Back, "B")]
+    [InlineData(CubeFace.Up, "u")]
+    public void FaceNotationCanBeParsed(CubeFace expected, string notation)
+    {
+        Assert.True(CubeFaceExtensions.TryParseNotation(notation, out CubeFace actual));
+        Assert.Equal(expected, actual);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("X")]
+    [InlineData("UU")]
+    public void InvalidFaceNotationCannotBeParsed(string notation)
+    {
+        Assert.False(CubeFaceExtensions.TryParseNotation(notation, out _));
+    }
+
+    [Theory]
     [InlineData(CubeFace.Down, CubeFace.Up)]
     [InlineData(CubeFace.Right, CubeFace.Left)]
     [InlineData(CubeFace.Back, CubeFace.Front)]

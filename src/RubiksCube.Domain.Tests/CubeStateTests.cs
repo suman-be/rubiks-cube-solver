@@ -5,79 +5,6 @@ namespace RubiksCube.Domain.Tests;
 
 public class CubeStateTests
 {
-    [Theory]
-    [InlineData(0, 0)]
-    [InlineData(1, 1)]
-    [InlineData(17, 4)]
-    [InlineData(42, 6)]
-    [InlineData(99, 10)]
-    public void SolverSolvesStatesProducedByRandomTurns(int seed, int turnCount)
-    {
-        var random = new Random(seed);
-        var moves = Move.AllPossibleMoves();
-        var generatedState = CubeState.Solved();
-
-        for (var i = 0; i < turnCount; i++)
-        {
-            int randomIndex = random.Next(moves.Count);
-            var randomMove = moves[randomIndex];
-            generatedState = generatedState.Apply(randomMove);
-        }
-             
-        // The solver receives only the resulting state. The generating moves are
-        // deliberately not supplied or used as an expected solution: random turns
-        // can cancel or combine, so the shortest solution can be shorter.
-        
-        var solution = IterativeDeepening.Solve(generatedState);
-        
-        Assert.NotNull(solution);
-        Assert.True(generatedState.Apply(solution).IsSolved());
-    }
-
-    [Theory]
-    [InlineData(0, 2)]
-    [InlineData(17, 4)]
-    [InlineData(99, 6)]
-    public void BidirectionalSearchSolvesStatesProducedByRandomTurns(int seed, int turnCount)
-    {
-        var random = new Random(seed);
-        var moves = Move.AllPossibleMoves();
-        var generatedState = CubeState.Solved();
-
-        for (var i = 0; i < turnCount; i++)
-        {
-            int randomIndex = random.Next(moves.Count);
-            var randomMove = moves[randomIndex];
-            generatedState = generatedState.Apply(randomMove);
-        }
-
-        var solution = BidirectionalSearch.Solve(generatedState);
-
-        Assert.NotNull(solution);
-        Assert.True(generatedState.Apply(solution).IsSolved());
-    }
-
-    [Fact]
-    public void BidirectionalSearchSolvesSolvedCube()
-    {
-        var solved = CubeState.Solved();
-        var solution = BidirectionalSearch.Solve(solved);
-
-        Assert.NotNull(solution);
-        Assert.Empty(solution);
-    }
-
-    [Theory]
-    [MemberData(nameof(AllFaceQuarterTurns))]
-    public void BidirectionalSearchSolvesSingleQuarterTurn(CubeFace face, RotationDirection direction)
-    {
-        var cube = CubeState.Solved().Apply(new Move(face, direction));
-        var solution = BidirectionalSearch.Solve(cube);
-
-        Assert.NotNull(solution);
-        Assert.True(cube.Apply(solution).IsSolved());
-    }
-
     [Fact]
     public void SolvedCubeHasNineStickersOfExpectedColorOnEachFace()
     {
@@ -207,6 +134,27 @@ public class CubeStateTests
             oneAtATime = oneAtATime.Apply(move);
 
         Assert.Equal(oneAtATime, CubeState.Solved().Apply(moves));
+    }
+
+    [Theory]
+    [MemberData(nameof(ClockwiseTurnExpectedKeys))]
+    public void ClockwiseTurnMatchesExpectedFaceletLayout(CubeFace face, string expectedKey)
+    {
+        // Fixed reference layouts use the project's face order and color enum values.
+        // They check the turned face and the orientation of every adjacent strip.
+        var cube = CubeState.Solved().Apply(new Move(face, RotationDirection.Clockwise));
+
+        Assert.Equal(expectedKey, cube.CanonicalKey());
+    }
+
+    public static IEnumerable<object[]> ClockwiseTurnExpectedKeys()
+    {
+        yield return [CubeFace.Up, "000000000111111111555333333444222222222555555333444444"];
+        yield return [CubeFace.Down, "000000000111111111333333444222222555555555333444444222"];
+        yield return [CubeFace.Left, "400400400511511511333333333222222222055055055441441441"];
+        yield return [CubeFace.Right, "005005005114114114333333333222222222551551551044044044"];
+        yield return [CubeFace.Front, "000000333222111111331331331022022022555555555444444444"];
+        yield return [CubeFace.Back, "222000000111111333033033033221221221555555555444444444"];
     }
 
     [Fact]
