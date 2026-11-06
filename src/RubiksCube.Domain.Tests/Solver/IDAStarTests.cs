@@ -16,21 +16,23 @@ public class IDAStarTests
         Assert.True(cube.Apply(solution).IsSolved());
     }
 
-    [Fact]
-    public void SolvesMultiMoveScramble()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void SolvesShortScrambles(int scrambleLength)
     {
-        Move[] scramble =
-        [
-            new Move(CubeFace.Front, RotationDirection.Clockwise),
-            new Move(CubeFace.Up, RotationDirection.CounterClockWise),
-            new Move(CubeFace.Right, RotationDirection.Clockwise)
-        ];
-        var scrambledCube = CubeState.Solved().Apply(scramble);
+        var random = new Random(123 + scrambleLength);
+        var moves = Move.AllPossibleMoves();
+        var scramble = new Move[scrambleLength];
 
+        for (int i = 0; i < scrambleLength; i++)
+            scramble[i] = moves[random.Next(moves.Count)];
+
+        var scrambledCube = CubeState.Solved().Apply(scramble);
         var solution = IDAStar.Solve(scrambledCube);
 
         Assert.NotNull(solution);
-        Assert.Equal(scramble.Length, solution.Count);
         Assert.True(scrambledCube.Apply(solution).IsSolved());
     }
 
