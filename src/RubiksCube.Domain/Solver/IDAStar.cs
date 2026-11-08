@@ -1,4 +1,5 @@
 using RubiksCube.Domain;
+using RubiksCube.Domain.Solver.PatternDatabase;
 using RubiksCube.Domain.Solver.Shared;
 
 public static class IDAStar
@@ -68,6 +69,6 @@ public static class IDAStar
 
     private static int Heuristic(CubeState state)
     {
-        return 0; // TODO: Pattern Database
+        return PatternDatabase.GetHeuristic(state);
     }
 }
