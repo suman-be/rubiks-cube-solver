@@ -95,9 +95,9 @@ Only bidirectional search is limited by state storage. The other two run out of 
 
 ### How often can you solve a scramble of at most 20 moves in acceptable time?
 
-- Measured: 2/2 (100%) for all three solvers up to length 6.
-- Beyond length 6 there is no data. The realistic reach is about depth 8 for IDA* and about depth 12 for bidirectional.
-- To measure it, run `-- 20 100 --ida-only` with a time budget per sample (for example 30 s) and report "solved within the limit / attempts" per length.
+
+Beyond length 6 there is no data. The realistic reach is about depth 8 for IDA* and about depth 12 for bidirectional.
+
 
 #### Conclusion
 
