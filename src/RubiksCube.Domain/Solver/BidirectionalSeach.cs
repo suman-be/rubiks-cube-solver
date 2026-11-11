@@ -2,6 +2,8 @@
 using RubiksCube.Domain;
 using RubiksCube.Domain.Solver.Shared;
 
+namespace RubiksCube.Domain.Solver;
+
 public static class BidirectionalSearch
 {
     public static IList<Move>? Solve(CubeState initialState)
