@@ -28,6 +28,12 @@ public sealed class CubeState : IEquatable<CubeState>
 
    public CubeColor GetSticker(CubeFace face, int row, int column)
     {
+        ValidateFace(face);
+        ArgumentOutOfRangeException.ThrowIfNegative(row);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, 3);
+        ArgumentOutOfRangeException.ThrowIfNegative(column);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, 3);
+
         int faceIndex = Convert.ToInt16(face);
         int index = faceIndex * _nrOfCellOnOneSide + row * 3 + column;
         return _stickers[index];
@@ -35,6 +41,8 @@ public sealed class CubeState : IEquatable<CubeState>
 
     public IReadOnlyList<CubeColor> GetFace(CubeFace face)
     {
+        ValidateFace(face);
+
         int faceIndex = Convert.ToInt16(face);
         int start = faceIndex * _nrOfCellOnOneSide;
         CubeColor[] stickers = _stickers.Skip(start).Take(9).ToArray();
@@ -92,5 +100,11 @@ public sealed class CubeState : IEquatable<CubeState>
             _ => throw new ArgumentOutOfRangeException(nameof(face))
         };
         
+    }
+
+    private static void ValidateFace(CubeFace face)
+    {
+        if (!Enum.IsDefined(face))
+            throw new ArgumentOutOfRangeException(nameof(face), face, "The face value is not valid.");
     }
 }

@@ -2,6 +2,8 @@ using RubiksCube.Domain;
 using RubiksCube.Domain.Solver.PatternDatabase;
 using RubiksCube.Domain.Solver.Shared;
 
+namespace RubiksCube.Domain.Solver;
+
 public static class IDAStar
 {
     private const int MaxDepth = 20;

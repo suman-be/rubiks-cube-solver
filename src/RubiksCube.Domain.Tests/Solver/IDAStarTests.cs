@@ -1,4 +1,5 @@
 using RubiksCube.Domain;
+using RubiksCube.Domain.Solver;
 using Xunit;
 
 namespace RubiksCube.Domain.Tests.Solver;

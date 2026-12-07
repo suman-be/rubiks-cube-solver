@@ -2,6 +2,8 @@ using RubiksCube.Domain;
 using RubiksCube.Domain.Solver.Shared;
 using System.Diagnostics;
 
+namespace RubiksCube.Domain.Solver;
+
 public static class IterativeDeepening
 {
    public static Result Solve(CubeState initialState, int maximumDepth = int.MaxValue)
